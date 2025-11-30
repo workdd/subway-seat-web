@@ -134,18 +134,22 @@ export const useSeatStore = create<SeatStore>((set, get) => ({
       const result = await response.json();
 
       if (result.success) {
-        // 등록 성공 시 먼저 호차와 방향 업데이트
+        // 등록 성공 시 먼저 노선/호차/방향 업데이트
         set({
           mySessionId: result.data.sessionId,
+          selectedLine: data.lineId,
           selectedCar: data.carNumber,
           selectedDirection: data.direction,
         });
 
         // 로컬 스토리지에 저장 (페이지 새로고침 대비)
         localStorage.setItem('mySessionId', result.data.sessionId);
+        localStorage.setItem('selectedLine', data.lineId);
+        localStorage.setItem('selectedCar', String(data.carNumber));
+        localStorage.setItem('selectedDirection', data.direction);
 
-        // 좌석 목록 새로고침 (업데이트된 호차/방향 기준)
-        get().fetchSeats();
+        // 좌석 목록 새로고침 (업데이트된 노선/호차/방향 기준) - await로 완료 대기
+        await get().fetchSeats();
       } else {
         throw new Error(result.error || 'Registration failed');
       }
